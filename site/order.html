@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>訂購蛋糕</title><link rel="stylesheet" href="style.css"></head><body>
+<main>
+<div class="card"><h2>① 選擇取貨日期</h2>
+  <div class="cal"><div class="cal-head"><button id="prev">◀</button><b id="mlabel"></b><button id="next">▶</button></div>
+  <div class="grid7" id="cal"></div>
+  <div class="legend">🟩 綠色 = 有空檔,可點選;灰色 = 額滿或不接單</div></div>
+  <div class="slots" id="slots"></div><p id="dateErr" class="note"></p>
+</div>
+<div class="card"><h2>② 選擇尺寸與口味</h2>
+  <label class="f">尺寸</label><div class="opts" id="sizes"></div>
+  <label class="f">口味</label><div class="opts" id="flavors"></div>
+</div>
+<div class="card"><h2>③ 款式與裝飾</h2>
+  <label class="f">造型複雜度</label><div class="opts" id="designs"></div>
+  <label class="f">款式描述(主題、顏色、想放的字樣、參考作品名稱…)</label>
+  <textarea id="desc" placeholder="例:粉色系、上面寫「Happy Birthday 小美」、放兩顆草莓,類似作品集的「莓果花園」"></textarea>
+  <label class="f">參考圖片(選填,最多 3 張)</label><input type="file" id="files" accept="image/*" multiple>
+  <div class="thumbs" id="thumbs"></div>
+  <p class="note">📎 受限於 LINE 連結,圖片無法自動帶入。跳轉到 LINE 後,請直接在對話框再傳一次圖片即可。</p>
+  <label class="f">加購</label><div class="opts" id="extras"></div>
+</div>
+<div class="card"><h2>④ 聯絡資料</h2>
+  <label class="f">姓名 / LINE 暱稱</label><input type="text" id="name">
+</div>
+<div class="card"><h2>🧾 預估金額</h2>
+  <div class="receipt" id="receipt">請先完成上方選項</div>
+  <p class="note">※ 此為預估金額,實際價格將依款式複雜度於 LINE 與店主確認後報價。</p>
+  <button class="btn line" id="go" disabled>傳送到 LINE 與店主討論 💬</button>
+  <p id="goErr" class="note"></p>
+</div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+shell("order.html");
+const $=id=>document.getElementById(id);
+const st={date:null,slot:null,size:SHOP.sizes[1].id,flavor:null,design:SHOP.designs[0].id,extras:new Set(),avail:{}};
+const pad=n=>String(n).padStart(2,"0"), fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=new Date();today.setHours(0,0,0,0);
+const earliest=new Date(today);earliest.setDate(earliest.getDate()+SHOP.minLeadDays);
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+
+// 載入空檔(?preview=1 時使用 admin 頁暫存的資料,方便預覽)
+async function loadAvail(){
+  try{
+    if(location.search.includes("preview")){const p=localStorage.getItem("avail_preview");if(p){st.avail=JSON.parse(p).dates||{};return;}}
+    const r=await fetch("availability.json?t="+Date.now());st.avail=(await r.json()).dates||{};
+  }catch(e){$("dateErr").textContent="空檔資料載入失敗,請稍後再試或直接私訊我們。";}
+}
+function renderCal(){
+  $("mlabel").textContent=`${view.getFullYear()} 年 ${view.getMonth()+1} 月`;
+  let h=["日","一","二","三","四","五","六"].map(d=>`<div class="dow">${d}</div>`).join("");
+  const first=view.getDay(),days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=0;i<first;i++)h+=`<div class="day blank"></div>`;
+  for(let d=1;d<=days;d++){
+    const dt=new Date(view.getFullYear(),view.getMonth(),d),k=fmt(dt);
+    const open=dt>=earliest&&(st.avail[k]||[]).length>0;
+    h+=`<button class="day ${open?"open":""} ${st.date===k?"sel":""}" ${open?`data-d="${k}"`:"disabled"}>${d}</button>`;
+  }
+  $("cal").innerHTML=h;
+  $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{st.date=b.dataset.d;st.slot=null;renderCal();renderSlots();update();});
+}
+function renderSlots(){
+  const s=st.avail[st.date]||[];
+  $("slots").innerHTML=st.date?`<span>${st.date} 可取貨時段:</span>`+s.map(x=>`<button class="slot ${st.slot===x?"sel":""}" data-s="${x}">${x}</button>`).join(""):"";
+  $("slots").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st.slot=b.dataset.s;renderSlots();update();});
+}
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+
+function radios(el,list,key,label){
+  $(el).innerHTML=list.map(o=>`<label class="opt"><input type="radio" name="${key}" value="${o.id}" ${st[key]===o.id?"checked":""}>${label(o)}</label>`).join("");
+  $(el).querySelectorAll("input").forEach(i=>i.onchange=()=>{st[key]=i.value;update();});
+}
+radios("sizes",SHOP.sizes,"size",o=>`<b>${o.label}</b><small>${money(o.price)} 起</small>`);
+radios("flavors",SHOP.flavors,"flavor",o=>`<b>${o.name}</b>${o.extra?` <small style="display:inline">+${o.extra}</small>`:""}<small>${o.desc}</small>`);
+radios("designs",SHOP.designs,"design",o=>`<b>${o.name}</b>${o.extra?` <small style="display:inline">+${o.extra}</small>`:""}<small>${o.desc}</small>`);
+$("extras").innerHTML=SHOP.extras.map(o=>`<label class="opt"><input type="checkbox" value="${o.id}"><b>${o.name}</b><small>+${o.price}</small></label>`).join("");
+$("extras").querySelectorAll("input").forEach(i=>i.onchange=()=>{i.checked?st.extras.add(i.value):st.extras.delete(i.value);update();});
+$("files").onchange=e=>{
+  const fs=[...e.target.files].slice(0,3);
+  $("thumbs").innerHTML=fs.map(f=>`<img src="${URL.createObjectURL(f)}">`).join("");
+  st.imgCount=fs.length;
+};
+$("name").oninput=update;$("desc").oninput=update;
+
+const by=(l,id)=>l.find(x=>x.id===id);
+function calc(){
+  const s=by(SHOP.sizes,st.size),f=by(SHOP.flavors,st.flavor),d=by(SHOP.designs,st.design);
+  const ex=[...st.extras].map(i=>by(SHOP.extras,i));
+  const total=s.price+(f?f.extra:0)+d.extra+ex.reduce((a,b)=>a+b.price,0);
+  return {s,f,d,ex,total};
+}
+function update(){
+  const c=calc(),ready=st.date&&st.slot&&st.flavor&&$("desc").value.trim()&&$("name").value.trim();
+  const rows=[[`尺寸 ${c.s.label}`,c.s.price]];
+  if(c.f)rows.push([`口味 ${c.f.name}`,c.f.extra]);
+  rows.push([`造型 ${c.d.name}`,c.d.extra]);c.ex.forEach(e=>rows.push([e.name,e.price]));
+  $("receipt").innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]?"+"+r[1]:"—"}</span></div>`).join("")
+    +`<div class="row total"><span>預估</span><span>${money(c.total)} ~ ${money(c.total+SHOP.estimateRange)}</span></div>`;
+  $("go").disabled=!ready;
+  $("goErr").textContent=ready?"":"請完成:日期與時段、口味、款式描述、姓名後即可送出。";
+}
+$("go").onclick=()=>{
+  const c=calc();
+  const msg=`【蛋糕訂購】
+姓名:${$("name").value.trim()}
+取貨:${st.date} ${st.slot}
+尺寸:${c.s.label}
+口味:${c.f.name}
+造型:${c.d.name}
+款式描述:${$("desc").value.trim()}
+加購:${c.ex.length?c.ex.map(e=>e.name).join("、"):"無"}
+預估金額:${money(c.total)} ~ ${money(c.total+SHOP.estimateRange)}
+${st.imgCount?`(我有 ${st.imgCount} 張參考圖,稍後在這裡傳給您)`:""}`;
+  try{navigator.clipboard.writeText(msg)}catch(e){}
+  location.href=`https://line.me/R/oaMessage/${encodeURIComponent(SHOP.lineId)}/?${encodeURIComponent(msg)}`;
+};
+loadAvail().then(()=>{renderCal();update();});
+</script></body></html>

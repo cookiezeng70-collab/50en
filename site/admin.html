@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>店主後台|空檔管理</title><link rel="stylesheet" href="style.css"></head><body>
+<main>
+<h2>🗓️ 店主後台|設定有空檔的日子</h2>
+<div class="card">
+  <p>1. 點日期切換「有空 / 額滿」;2. 勾選該日可取貨時段;3. 按「複製設定」,把內容貼到 <code>availability.json</code> 並儲存(GitHub 網頁直接編輯即可),客人頁面就會更新。</p>
+  <div class="cal"><div class="cal-head"><button id="prev">◀</button><b id="mlabel"></b><button id="next">▶</button></div><div class="grid7" id="cal"></div></div>
+  <div class="slots" id="slotbox"></div>
+  <p>
+    <button class="btn" id="copy">複製設定 📋</button>
+    <button class="btn ghost" id="prevbtn">預覽客人頁面</button>
+    <button class="btn ghost" id="load">載入目前線上設定</button>
+  </p>
+  <textarea id="out" style="font-family:monospace;min-height:160px" readonly></textarea>
+  <p class="note">此頁無密碼保護,請勿公開連結;即使被看到,也無法改動線上資料(必須編輯 availability.json 才會生效)。</p>
+</div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const SLOTS=["上午","下午"];let data={},sel=null,view=new Date();view.setDate(1);
+function out(){const o={};Object.keys(data).sort().forEach(k=>{if(data[k].length)o[k]=data[k]});
+  const j=JSON.stringify({dates:o},null,2);$("out").value=j;try{localStorage.setItem("avail_preview",j)}catch(e){}}
+function render(){
+  $("mlabel").textContent=`${view.getFullYear()} 年 ${view.getMonth()+1} 月`;
+  let h=["日","一","二","三","四","五","六"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<view.getDay();i++)h+=`<div class="day blank"></div>`;
+  const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let d=1;d<=n;d++){const k=fmt(new Date(view.getFullYear(),view.getMonth(),d));
+    h+=`<button class="day ${(data[k]||[]).length?"open":""} ${sel===k?"sel":""}" data-d="${k}" style="cursor:pointer">${d}</button>`;}
+  $("cal").innerHTML=h;
+  $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{sel=b.dataset.d;if(!(data[sel]||[]).length)data[sel]=[...SLOTS];else if(0){}
+    render();slots();out();});
+  slots();
+}
+function slots(){
+  if(!sel){$("slotbox").innerHTML="";return;}
+  $("slotbox").innerHTML=`<b>${sel}</b>`+SLOTS.map(s=>`<label class="opt" style="padding:4px 12px"><input type="checkbox" value="${s}" ${(data[sel]||[]).includes(s)?"checked":""}>${s}</label>`).join("")+`<button class="slot" id="clr">設為額滿</button>`;
+  $("slotbox").querySelectorAll("input").forEach(i=>i.onchange=()=>{data[sel]=[...$("slotbox").querySelectorAll("input:checked")].map(x=>x.value);render();out();});
+  $("clr").onclick=()=>{data[sel]=[];render();out();};
+}
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$("copy").onclick=()=>{$("out").select();document.execCommand("copy");$("copy").textContent="已複製 ✅"};
+$("prevbtn").onclick=()=>window.open("order.html?preview=1","_blank");
+$("load").onclick=async()=>{data=(await (await fetch("availability.json?t="+Date.now())).json()).dates||{};render();out();};
+$("load").click();
+</script></body></html>
