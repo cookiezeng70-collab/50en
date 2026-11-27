@@ -1,7 +1,7 @@
 // ====== 店家設定:只要改這個檔案就能調整品項、價格、LINE ======
 const SHOP = {
-  name: "小麥甜點工坊",                 // 店名
-  tagline: "每一個蛋糕,都是為你手作",
+  name: "cozypoly",                 // 店名
+  tagline: "Cozy & sweet · 為你手作的每一個蛋糕",
   lineId: "@563dwrpz",              // ← 改成你的 LINE 官方帳號 ID(含 @)
   minLeadDays: 5,                       // 至少提前幾天預訂
   sizes: [
@@ -39,11 +39,11 @@ const SHOP = {
   ],
   // 作品集:image 放圖片路徑(例如 "images/cake1.jpg"),留空則顯示色塊
   gallery: [
-    { name: "莓果花園", tag: "生日", color: "#f6c1c8", image: "", note: "6 吋 · 草莓鮮奶油" },
-    { name: "雲朵藍", tag: "寶寶", color: "#bcd8ee", image: "", note: "6 吋 · 香草" },
-    { name: "抹茶森林", tag: "日常", color: "#c6dfb4", image: "", note: "6 吋 · 宇治抹茶" },
-    { name: "巧克力慕斯", tag: "情人節", color: "#b48a78", image: "", note: "8 吋 · 法芙娜" },
-    { name: "金色婚禮", tag: "婚禮", color: "#f4e1b3", image: "", note: "8 吋 · 伯爵茶乳酪" },
-    { name: "小熊派對", tag: "客製", color: "#f3d3b0", image: "", note: "6 吋 · 立體造型" },
+    { name: "莓果花園", tag: "生日", color: "#FFF1B5", image: "", note: "6 吋 · 草莓鮮奶油" },
+    { name: "雲朵藍", tag: "寶寶", color: "#C1DBE8", image: "", note: "6 吋 · 香草" },
+    { name: "抹茶森林", tag: "日常", color: "#E5CC9D", image: "", note: "6 吋 · 宇治抹茶" },
+    { name: "巧克力慕斯", tag: "情人節", color: "#8a3a50", image: "", note: "8 吋 · 法芙娜" },
+    { name: "金色婚禮", tag: "婚禮", color: "#C1DBE8", image: "", note: "8 吋 · 伯爵茶乳酪" },
+    { name: "小熊派對", tag: "客製", color: "#FFF1B5", image: "", note: "6 吋 · 立體造型" },
   ],
 };
