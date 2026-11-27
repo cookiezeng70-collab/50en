@@ -1,9 +1,25 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>訂購須知</title><link rel="stylesheet" href="style.css"></head><body>
-<main>
-  <section class="board"><h2>📋 今日黑板|訂購須知</h2><p>歡迎光臨!下訂前請先看一下店裡的規則,可以省下我們雙方很多來回溝通的時間 🙏</p><div class="rules" id="rules"></div></section>
-  <div class="counter"><p style="margin:0 0 12px;font-size:18px">都看完了嗎?先到旁邊的展示櫃看看作品吧 →</p><a class="btn ghost" href="gallery.html">逛展示櫃 🍰</a> <a class="btn" href="order.html">直接去櫃檯訂購 🧾</a></div>
-</main>
-<script src="config.js"></script><script src="common.js"></script>
-<script>shell("index.html");
-document.getElementById("rules").innerHTML=SHOP.rules.map(r=>`<div class="rule"><span class="i">${r.icon}</span><b>${r.title}</b><div>${r.text}</div></div>`).join("");</script>
-</body></html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cozypoly 甜點店</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scene.css"></head><body style="background:#d9ecf4">
+<div class="street">
+  <div class="shopfront">
+    <div class="sign-board"><div class="bulbs"></div><h1 id="shopname"></h1><small>BAKERY &amp; CAKES</small></div>
+    <div class="fa-awning"></div>
+    <div class="facade">
+      <div class="window"><div class="shelf-in">🍰🧁</div><div class="shelf-in low">🎂🍓🍰</div></div>
+      <div class="door-wrap" id="doorwrap">
+        <div class="door-inside">🧁</div>
+        <button class="door" id="door" aria-label="推開門進入店內"><span class="knob"></span></button>
+        <span class="open-sign" style="top:-30px;right:auto;left:50%;transform:translateX(-50%)">OPEN</span>
+        <div class="hint" id="hint">👆 點門進入</div>
+      </div>
+      <div class="window"><div class="shelf-in">🎂🍩</div><div class="shelf-in low">🧁🍪🍰</div></div>
+    </div>
+    <div class="mat"></div>
+  </div>
+  <div class="grow"></div>
+</div>
+<script src="config.js"></script>
+<script>
+document.head.insertAdjacentHTML("beforeend",`<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">`);
+document.getElementById("shopname").textContent=SHOP.name;
+document.getElementById("door").onclick=()=>{document.getElementById("doorwrap").classList.add("open");document.getElementById("hint").style.display="none";setTimeout(()=>location.href="shop.html",900);};
+</script></body></html>

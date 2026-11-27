@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>店內|cozypoly</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scene.css"></head><body class="inside" style="background:#fff8da">
+<div class="wall">
+  <a class="exit" href="index.html">🚪 出去</a>
+  <div class="lamps"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+  <div class="inside-sign"><span id="shopname"></span></div>
+  <div class="wall-menu"><section class="board"><h2>📋 牆上黑板|訂購須知</h2><p>歡迎光臨!先看一下店裡的規則,可以省下我們雙方很多來回溝通的時間 🙏</p><div class="rules" id="rules"></div></section></div>
+</div>
+<div class="scene">
+  <div class="frame-label">↓ 展示櫃・歷年作品(點一下看大圖)</div>
+  <div class="case-wrap"><div class="case"><div class="shelf" id="shelf"></div></div></div>
+  <div class="case-base"></div>
+</div>
+<div class="floor-zone" style="margin-top:34px">
+  <div class="counter-big"><div class="counter-top">
+    <div class="register">🛎️</div>
+    <p>看到喜歡的了嗎?來櫃檯跟我們說吧!</p>
+    <a class="btn" href="order.html">走到櫃檯訂購 🧾</a>
+    <div class="stools"><span class="stool"></span><span class="stool"></span><span class="stool"></span><span class="stool"></span></div>
+  </div></div>
+</div>
+<div class="modal" id="modal"><div class="box"><div class="pic" id="mpic"></div><h3 id="mname" style="margin:4px 0"></h3><p id="mnote" style="margin:0 0 12px"></p><a class="btn" href="order.html">我要訂這款 🧾</a> <button class="btn ghost" id="mclose">關閉</button></div></div>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+document.getElementById("shopname").textContent=SHOP.name;
+document.getElementById("rules").innerHTML=SHOP.rules.map(r=>`<div class="rule"><span class="i">${r.icon}</span><b>${r.title}</b><div>${r.text}</div></div>`).join("");
+const sh=document.getElementById("shelf");
+sh.innerHTML=SHOP.gallery.map((g,i)=>`<button class="cake" data-i="${i}"><div class="pic" style="background-color:${g.color};${g.image?`background-image:url('${g.image}')`:""}">${g.image?"":"🎂"}</div><h3>${g.name}<span class="tag">${g.tag}</span></h3><small>${g.note}</small></button>`).join("");
+const m=document.getElementById("modal");
+sh.querySelectorAll(".cake").forEach(b=>b.onclick=()=>{const g=SHOP.gallery[b.dataset.i];const p=document.getElementById("mpic");p.style.backgroundColor=g.color;p.style.backgroundImage=g.image?`url('${g.image}')`:"";p.textContent=g.image?"":"🎂";document.getElementById("mname").textContent=g.name+"("+g.tag+")";document.getElementById("mnote").textContent=g.note;m.classList.add("on");});
+document.getElementById("mclose").onclick=()=>m.classList.remove("on");m.onclick=e=>{if(e.target===m)m.classList.remove("on")};
+</script></body></html>
