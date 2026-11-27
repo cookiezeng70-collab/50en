@@ -2,7 +2,7 @@
 const SHOP = {
   name: "小麥甜點工坊",                 // 店名
   tagline: "每一個蛋糕,都是為你手作",
-  lineId: "@your_line_id",              // ← 改成你的 LINE 官方帳號 ID(含 @)
+  lineId: "@563dwrpz",              // ← 改成你的 LINE 官方帳號 ID(含 @)
   minLeadDays: 5,                       // 至少提前幾天預訂
   sizes: [
     { id: "4", label: "4 吋(約 1–2 人)", price: 480 },
