@@ -66,3 +66,45 @@ textarea{min-height:100px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:2px solid #eadf9f}
 footer{text-align:center;color:var(--wood);padding:20px;font-size:13px}
+
+/* ===== 美式復古 Diner 風格 ===== */
+:root{--chk:repeating-conic-gradient(var(--wood-d) 0 25%,#fff8da 0 50%) 0 0/36px 36px}
+body{font-family:"Fredoka","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:var(--cream) radial-gradient(circle,rgba(89,20,39,.07) 2px,transparent 2.5px) 0 0/22px 22px}
+/* 招牌 */
+.sign{padding:30px 16px 6px}
+.sign h1{display:inline-block;font-family:"Pacifico","Noto Sans TC",cursive;font-weight:400;letter-spacing:.04em;
+  font-size:clamp(34px,8vw,58px);color:var(--butter);background:var(--wood-d);padding:6px 38px 14px;border-radius:999px;
+  border:5px solid var(--butter);outline:5px solid var(--wood-d);text-shadow:3px 3px 0 var(--pink),5px 5px 0 rgba(0,0,0,.25);
+  box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.sign p{margin-top:16px;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--wood-d);font-weight:600}
+.sign p::before,.sign p::after{content:"★";margin:0 10px;color:var(--wood)}
+nav a{border:3px solid var(--wood-d);box-shadow:3px 3px 0 var(--wood-d);font-weight:700}
+nav a.on,nav a:hover{background:var(--wood-d);color:var(--butter)}
+/* 黑白格地板 */
+.awning{height:46px}
+main::before{content:"";display:block;height:36px;background:var(--chk);border-radius:6px;margin-bottom:22px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+footer{padding:0 0 18px}
+footer::before{content:"";display:block;height:72px;background:var(--chk);margin-bottom:14px}
+/* 卡片:硬陰影 */
+.card,.board,.case{box-shadow:6px 6px 0 var(--wood-d)}
+.card{border:3px solid var(--wood-d)}
+h2{border-left:0;padding-left:0;font-family:"Pacifico","Noto Sans TC",cursive;font-weight:400;color:var(--wood-d)}
+h2::after{content:"";display:block;height:6px;margin-top:4px;background:repeating-linear-gradient(90deg,var(--pink) 0 14px,transparent 14px 22px);border-radius:3px}
+.board h2{color:var(--butter)}.board h2::after{background:repeating-linear-gradient(90deg,var(--butter) 0 14px,transparent 14px 22px)}
+/* 櫃檯 + 吧台椅 */
+.counter{position:relative;padding:20px 18px 30px;background:linear-gradient(#a9506a,var(--wood));border-top:8px solid var(--butter);border-radius:10px 10px 0 0;box-shadow:0 8px 0 var(--wood-d);margin-bottom:56px}
+.counter::after{content:"";position:absolute;left:8%;right:8%;bottom:-48px;height:40px;
+  background:radial-gradient(ellipse 26px 10px at 26px 8px,var(--pink-d) 98%,transparent) 0 0/20% 100% repeat-x,
+             linear-gradient(90deg,transparent 0 calc(50% - 0px),transparent) ;filter:drop-shadow(0 0 0 #000)}
+.btn{border:3px solid var(--wood-d);box-shadow:4px 4px 0 var(--wood-d);text-transform:none;letter-spacing:.03em}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--wood-d)}
+.btn.ghost{background:var(--butter);color:var(--wood-d);border-color:var(--wood-d);box-shadow:4px 4px 0 var(--wood-d)}
+.btn.line{border-color:#04612a;box-shadow:4px 4px 0 #04612a}
+.opt{border:3px solid var(--wood-d);border-radius:12px}
+.opt:has(input:checked){background:var(--butter);box-shadow:3px 3px 0 var(--wood-d)}
+.receipt{background:#fff;border:3px dashed var(--wood-d);border-radius:4px}
+.cake .pic{border:4px solid var(--wood-d);box-shadow:5px 5px 0 var(--wood-d)}
+.shelf{border-bottom:12px solid var(--wood-d)}
+.tag{border:2px solid var(--wood-d)}
+.rule{border:2px dashed var(--butter);background:rgba(255,241,181,.06)}
